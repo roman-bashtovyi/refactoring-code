@@ -26,6 +26,7 @@ They win over refactoring.guru where the two conflict. Formatting follows the pr
 11. No silent tricks: `+` on arrays that quietly keeps the left keys; comparing an array with its own filtered copy.
 12. Behaviour stays identical. Compare outputs before and after, edge inputs included. A rewrite that changes an edge case is a bug fix, not readability: leave it out or report it.
 13. Anything outside the task is listed separately, never changed unasked. Always scan the signature for it: a boolean parameter that picks a behaviour, a long parameter list, a name that lies.
+14. An array key built by a call with arguments, a concatenation or `??` gets a named variable first: `$ids[nameKey((string) $group->label())][] = …` hides the key inside three pairs of brackets. A property, a cast or a getter without arguments stays in place (`$options[$group->id()] = …`).
 
 ## Review workflow
 
@@ -59,6 +60,7 @@ Every row is one file; the last column is an exact `## ` heading in it.
 | Long boolean condition with `and`/`or` | expressions.md | Long boolean expressions |
 | Condition inside a `return` or a literal | expressions.md | Conditional values inside return and literals |
 | `+` between arrays | expressions.md | Silent array union |
+| Call or concatenation inside the brackets of an array key | expressions.md | Computed array keys |
 | One loop does two jobs | expressions.md | Split Loop |
 | Pipeline reads worse than a loop | expressions.md | Replace Loop with Pipeline |
 | `useEffect` that only sets state from props | react.md | Derived state in useEffect |
@@ -89,7 +91,7 @@ Smell entries name their techniques and files. All 13 files:
 - techniques/simplifying-conditionals.md: Decompose Conditional, Guard Clauses, Polymorphism, Null Object and four more
 - techniques/simplifying-method-calls.md: Rename Method, Parameter Object, Explicit Methods and 11 more
 - techniques/generalization.md: Pull Up, Push Down, Extract Superclass, Template Method and eight more
-- expressions.md: collection functions, nested loops, ternaries, boolean expressions, literals, array union, Split Loop
+- expressions.md: collection functions, nested loops, ternaries, boolean expressions, literals, array keys, array union, Split Loop
 - react.md: derived state, JSX conditions, handlers, Extract Component, props drilling
 
 ## Quick search
@@ -103,6 +105,7 @@ grep -nE '^\s*array_\w+\(' FILE                                            # arr
 grep -nE 'array_reduce\(|\.reduce\(' FILE                                  # reduce is a hit on its own
 grep -nE '\.(filter|map|reduce|flatMap)\(.*\)\.(filter|map|reduce|flatMap)\(' FILE   # TS chain on one line
 grep -nE '^\s*\.(filter|map|reduce|flatMap)\(' FILE                        # TS chain split by prettier
+grep -nE '\[[^]]*(\w\([^)]| \. | \?\? )[^]]*\](\[\])? = ' FILE               # computed array key
 grep -nE '\] \+ \$' FILE                                                    # silent array union
 grep -Pzo '(return|continue|throw|break)\b[^;]*;\s*\}\s*else' FILE          # else after return
 grep -nE ' \? [^;]* \? ' FILE                                               # nested ternary
