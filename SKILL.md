@@ -27,6 +27,7 @@ They win over refactoring.guru where the two conflict. Formatting follows the pr
 12. Behaviour stays identical. Compare outputs before and after, edge inputs included. A rewrite that changes an edge case is a bug fix, not readability: leave it out or report it.
 13. Anything outside the task is listed separately, never changed unasked. Always scan the signature for it: a boolean parameter that picks a behaviour, a long parameter list, a name that lies.
 14. An array key built by a call with arguments, a concatenation or `??` gets a named variable first: `$ids[nameKey((string) $group->label())][] = …` hides the key inside three pairs of brackets. A property, a cast or a getter without arguments stays in place (`$options[$group->id()] = …`).
+15. Logic stays out of the markup. In a component or a template, everything that decides *what* to show (filtering, sorting, searching, calculating) is done above the `return` and gets a name; the markup only shows it. Between the tags stay a named value, a named flag before `&&`, a formatting or translation call, and one `.map` over a ready list. This holds even for a short chain that rule 3 allows: `{entries.filter(…).map(…)}` becomes `const selectableEntries = entries.filter(…);` above and `{selectableEntries.map(…)}` in the markup.
 
 ## Review workflow
 
@@ -66,6 +67,7 @@ Every row is one file; the last column is an exact `## ` heading in it.
 | `useEffect` that only sets state from props | react.md | Derived state in useEffect |
 | Ternary inside JSX | react.md | Nested ternaries in JSX |
 | Long condition in JSX | react.md | Long JSX conditions |
+| `.filter`, `.sort` or a calculation between the tags | react.md | Logic inside the markup |
 | Handler with logic written in JSX | react.md | Inline handlers with logic |
 | Component does three things | react.md | Extract Component |
 | Props passed through layers that ignore them | react.md | Props drilling |
@@ -92,7 +94,7 @@ Smell entries name their techniques and files. All 13 files:
 - techniques/simplifying-method-calls.md: Rename Method, Parameter Object, Explicit Methods and 11 more
 - techniques/generalization.md: Pull Up, Push Down, Extract Superclass, Template Method and eight more
 - expressions.md: collection functions, nested loops, ternaries, boolean expressions, literals, array keys, array union, Split Loop
-- react.md: derived state, JSX conditions, handlers, Extract Component, props drilling
+- react.md: derived state, JSX conditions, logic in the markup, handlers, Extract Component, props drilling
 
 ## Quick search
 
@@ -105,6 +107,7 @@ grep -nE '^\s*array_\w+\(' FILE                                            # arr
 grep -nE 'array_reduce\(|\.reduce\(' FILE                                  # reduce is a hit on its own
 grep -nE '\.(filter|map|reduce|flatMap)\(.*\)\.(filter|map|reduce|flatMap)\(' FILE   # TS chain on one line
 grep -nE '^\s*\.(filter|map|reduce|flatMap)\(' FILE                        # TS chain split by prettier
+grep -nE '\{[^}]*\.(filter|sort|toSorted|find|slice|reduce)\(' FILE            # logic between JSX tags, one line; a split chain is caught above
 grep -nE '\[[^]]*(\w\([^)]| \. | \?\? )[^]]*\](\[\])? = ' FILE               # computed array key
 grep -nE '\] \+ \$' FILE                                                    # silent array union
 grep -Pzo '(return|continue|throw|break)\b[^;]*;\s*\}\s*else' FILE          # else after return

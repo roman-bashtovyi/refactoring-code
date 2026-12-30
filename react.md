@@ -6,6 +6,7 @@ Rules for components written in React with TypeScript. The language-neutral rule
 - Derived state in useEffect
 - Nested ternaries in JSX
 - Long JSX conditions
+- Logic inside the markup
 - Inline handlers with logic
 - Extract Component
 - Props drilling
@@ -163,6 +164,47 @@ function SessionRow({ session, viewer }: RowProps) {
 }
 ```
 **When not:** One short flag (`{isOpen && <Menu />}`) is already a name.
+
+## Logic inside the markup
+<https://react.dev/learn/rendering-lists>
+
+**Signs:** `.filter`, `.sort`, `.find`, `.slice` or `.reduce`, arithmetic, or string and date building between the tags; a `.filter(…).map(…)` chain inside `{ }`. The reader has to leave the markup to work out what the data is, then find the way back.
+**Do:** Keep two parts inside the component: everything that decides *what* to show goes above the `return` under a name from the domain, and the markup only says *how* it looks (house rule 15). What may stay between the tags: a named value, a named flag before `&&`, a call that only formats or translates one value (`formatDate(day)`, `t('…')`), and one `.map` over a ready list whose callback only returns markup. A calculation that needs neither props nor state becomes a function outside the component; one that depends on the item of a `.map` goes into a component for that item (Extract Component).
+**Before / after (TSX):**
+```tsx
+// Before
+function SubjectSelect({ subjects, current }: SelectProps) {
+  return (
+    <select name="subject" defaultValue={current ?? ''}>
+      <option value="">Not selected</option>
+      {subjects
+        .filter((subject) => subject.active || subject.id === current)
+        .map((subject) => (
+          <option key={subject.id} value={subject.id}>
+            {subject.name}
+          </option>
+        ))}
+    </select>
+  );
+}
+
+// After
+function SubjectSelect({ subjects, current }: SelectProps) {
+  const selectableSubjects = subjects.filter((subject) => subject.active || subject.id === current);
+
+  return (
+    <select name="subject" defaultValue={current ?? ''}>
+      <option value="">Not selected</option>
+      {selectableSubjects.map((subject) => (
+        <option key={subject.id} value={subject.id}>
+          {subject.name}
+        </option>
+      ))}
+    </select>
+  );
+}
+```
+**When not:** A plain `.map` over a prop is already markup: no variable for it. Do not cut a component in two files only to separate logic from markup; the line above the `return` is enough.
 
 ## Inline handlers with logic
 
