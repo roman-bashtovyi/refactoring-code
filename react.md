@@ -168,8 +168,8 @@ function SessionRow({ session, viewer }: RowProps) {
 ## Logic inside the markup
 <https://react.dev/learn/rendering-lists>
 
-**Signs:** `.filter`, `.sort`, `.find`, `.slice` or `.reduce`, arithmetic, or string and date building between the tags; a `.filter(…).map(…)` chain inside `{ }`. The reader has to leave the markup to work out what the data is, then find the way back.
-**Do:** Keep two parts inside the component: everything that decides *what* to show goes above the `return` under a name from the domain, and the markup only says *how* it looks (house rule 15). What may stay between the tags: a named value, a named flag before `&&`, a call that only formats or translates one value (`formatDate(day)`, `t('…')`), and one `.map` over a ready list whose callback only returns markup. A calculation that needs neither props nor state becomes a function outside the component; one that depends on the item of a `.map` goes into a component for that item (Extract Component).
+**Signs:** The reader has to work something out between the tags: which items are shown, in what order, how a value is calculated or put together, what a rule of the domain allows. The form does not matter: a collection function, arithmetic, a lookup, a function body inside `{ }`. A `.filter(…).map(…)` chain is only the most common case.
+**Do:** Keep two parts inside the component: everything that decides *what* to show goes above the `return` under a name from the domain, and the markup only says *how* it looks (house rule 15). What may stay between the tags: a named value, a simple condition (`{isOpen && <Menu />}`, one short ternary), a call that only formats or translates one value (`formatDate(day)`, `t('…')`), and a `.map` over a ready list whose callback only returns markup. A calculation that needs neither props nor state becomes a function outside the component; one that depends on the item of a `.map` goes into a component for that item (Extract Component).
 **Before / after (TSX):**
 ```tsx
 // Before

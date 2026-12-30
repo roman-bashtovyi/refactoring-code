@@ -27,7 +27,7 @@ They win over refactoring.guru where the two conflict. Formatting follows the pr
 12. Behaviour stays identical. Compare outputs before and after, edge inputs included. A rewrite that changes an edge case is a bug fix, not readability: leave it out or report it.
 13. Anything outside the task is listed separately, never changed unasked. Always scan the signature for it: a boolean parameter that picks a behaviour, a long parameter list, a name that lies.
 14. An array key built by a call with arguments, a concatenation or `??` gets a named variable first: `$ids[nameKey((string) $group->label())][] = …` hides the key inside three pairs of brackets. A property, a cast or a getter without arguments stays in place (`$options[$group->id()] = …`).
-15. Logic stays out of the markup. In a component or a template, everything that decides *what* to show (filtering, sorting, searching, calculating) is done above the `return` and gets a name; the markup only shows it. Between the tags stay a named value, a named flag before `&&`, a formatting or translation call, and one `.map` over a ready list. This holds even for a short chain that rule 3 allows: `{entries.filter(…).map(…)}` becomes `const selectableEntries = entries.filter(…);` above and `{selectableEntries.map(…)}` in the markup.
+15. Logic stays out of the markup, whatever form it takes. A component or a template first works out *what* to show, above the `return` and under names from the domain; the markup then only shows it. A simple condition (`{isOpen && <Menu />}`, one short ternary), a formatting or translation call and a `.map` over a ready list are markup. As soon as the reader has to work something out between the tags, it is logic: move it up. One example of many, and it holds even for a short chain that rule 3 allows: `{entries.filter(…).map(…)}` becomes `const selectableEntries = entries.filter(…);` above and `{selectableEntries.map(…)}` in the markup.
 
 ## Review workflow
 
@@ -67,7 +67,7 @@ Every row is one file; the last column is an exact `## ` heading in it.
 | `useEffect` that only sets state from props | react.md | Derived state in useEffect |
 | Ternary inside JSX | react.md | Nested ternaries in JSX |
 | Long condition in JSX | react.md | Long JSX conditions |
-| `.filter`, `.sort` or a calculation between the tags | react.md | Logic inside the markup |
+| Logic of any kind between the tags (a calculation, a selection, a lookup) | react.md | Logic inside the markup |
 | Handler with logic written in JSX | react.md | Inline handlers with logic |
 | Component does three things | react.md | Extract Component |
 | Props passed through layers that ignore them | react.md | Props drilling |
